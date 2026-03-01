@@ -9,6 +9,11 @@ servers:
   web:
     - 178.128.63.191
 
+# SSL auto certification via Let's Encrypt.
+proxy:
+  ssl: true
+  host: moyeobwa.heyjames.ai
+
 # Where you keep your container images.
 registry:
   username: flyingmate
