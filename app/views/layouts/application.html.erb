@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Moyeobwa" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Moyeobwa">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="bg-gray-50 min-h-screen flex flex-col">
+    <nav class="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-sm shadow-sm border-b border-gray-100 z-50" data-controller="mobile-menu">
+      <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-8">
+          <%= link_to root_path, class: "text-xl font-extrabold text-violet-600 tracking-tight" do %>
+            모여봐
+          <% end %>
+          <div class="hidden sm:flex items-center gap-6">
+            <%= link_to "모임 목록", meetings_path, class: "text-sm font-medium text-gray-500 hover:text-gray-900 transition" %>
+            <% if authenticated? %>
+              <%= link_to "좋아요", likes_path, class: "text-sm font-medium text-gray-500 hover:text-gray-900 transition" %>
+            <% end %>
+          </div>
+        </div>
+
+        <%# 데스크톱 메뉴 %>
+        <div class="hidden sm:flex items-center gap-3">
+          <% if authenticated? %>
+            <%= link_to edit_profile_path, class: "flex items-center gap-2 hover:opacity-80 transition" do %>
+              <%= render "shared/avatar", user: Current.user, size: "sm" %>
+              <span class="text-sm font-medium text-gray-600"><%= Current.user.email_address %></span>
+            <% end %>
+            <%= button_to "로그아웃", session_path, method: :delete, class: "text-sm font-medium text-gray-500 hover:text-gray-900 transition cursor-pointer" %>
+          <% else %>
+            <%= link_to "로그인", new_session_path, class: "text-sm font-medium text-gray-500 hover:text-gray-900 transition" %>
+            <%= link_to "회원가입", signup_path, class: "text-sm font-semibold px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition" %>
+          <% end %>
+        </div>
+
+        <%# 모바일 햄버거 버튼 %>
+        <button data-action="mobile-menu#toggle" class="sm:hidden p-2 -mr-2 text-gray-600 hover:text-gray-900 transition" aria-label="메뉴 열기">
+          <svg data-mobile-menu-target="openIcon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <svg data-mobile-menu-target="closeIcon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <%# 모바일 드롭다운 메뉴 %>
+      <div data-mobile-menu-target="menu" class="hidden opacity-0 -translate-y-2 transition-all duration-200 ease-out sm:hidden bg-white border-t border-gray-100 shadow-lg">
+        <div class="max-w-5xl mx-auto px-6 py-4 space-y-1">
+          <%= link_to meetings_path, class: "flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-700 font-medium hover:bg-violet-50 hover:text-violet-600 transition" do %>
+            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            모임 목록
+          <% end %>
+
+          <% if authenticated? %>
+            <%= link_to likes_path, class: "flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-700 font-medium hover:bg-violet-50 hover:text-violet-600 transition" do %>
+              <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+              좋아요
+            <% end %>
+          <% end %>
+
+          <div class="border-t border-gray-100 my-2"></div>
+
+          <% if authenticated? %>
+            <%= link_to edit_profile_path, class: "flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-700 font-medium hover:bg-violet-50 hover:text-violet-600 transition" do %>
+              <%= render "shared/avatar", user: Current.user, size: "sm" %>
+              <div>
+                <p class="text-sm font-semibold text-gray-900"><%= Current.user.email_address %></p>
+                <p class="text-xs text-gray-400">프로필 수정</p>
+              </div>
+            <% end %>
+
+            <%= button_to session_path, method: :delete, class: "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-700 font-medium hover:bg-red-50 hover:text-red-600 transition cursor-pointer" do %>
+              <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+              로그아웃
+            <% end %>
+          <% else %>
+            <%= link_to new_session_path, class: "flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-700 font-medium hover:bg-violet-50 hover:text-violet-600 transition" do %>
+              <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+              로그인
+            <% end %>
+            <%= link_to signup_path, class: "flex items-center justify-center gap-2 px-3 py-2.5 bg-violet-600 text-white font-semibold rounded-xl hover:bg-violet-700 transition" do %>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+              회원가입
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </nav>
+
+    <main class="flex-1 mt-16">
+      <% if content_for?(:full_width) %>
+        <%= yield %>
+      <% else %>
+        <div class="max-w-5xl w-full mx-auto mt-8 mb-12 px-6">
+          <%= yield %>
+        </div>
+      <% end %>
+    </main>
+
+    <footer class="bg-gray-100 border-t border-gray-200">
+      <div class="max-w-5xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p class="text-sm text-gray-400">&copy; <%= Date.current.year %> 모여봐. All rights reserved.</p>
+        <div class="flex items-center gap-6">
+          <%= link_to "모임 목록", meetings_path, class: "text-sm text-gray-400 hover:text-gray-600 transition" %>
+          <%= link_to "홈", root_path, class: "text-sm text-gray-400 hover:text-gray-600 transition" %>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

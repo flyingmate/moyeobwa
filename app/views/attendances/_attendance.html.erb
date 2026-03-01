@@ -1,0 +1,18 @@
+<div id="<%= dom_id(attendance) %>" class="p-4 flex items-center justify-between">
+  <div class="flex items-center gap-3">
+    <%= render "shared/avatar", user: attendance.user, size: "sm" %>
+    <span class="text-gray-900"><%= attendance.user.email_address %></span>
+  </div>
+  <span class="px-2 py-0.5 rounded-full text-xs font-medium
+    <%= case attendance.status
+        when 'approved' then 'bg-green-100 text-green-700'
+        when 'rejected' then 'bg-red-100 text-red-700'
+        else 'bg-yellow-100 text-yellow-700'
+        end %>">
+    <%= case attendance.status
+        when 'approved' then '승인'
+        when 'rejected' then '거절'
+        else '대기'
+        end %>
+  </span>
+</div>

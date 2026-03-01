@@ -1,0 +1,16 @@
+<%# locals: (user:, size: "sm") %>
+<%
+  sizes = {
+    "sm" => "w-8 h-8 text-xs",
+    "md" => "w-10 h-10 text-sm",
+    "lg" => "w-16 h-16 text-xl"
+  }
+  css = sizes[size]
+%>
+<% if user.avatar.attached? %>
+  <%= image_tag user.avatar.variant(resize_to_fill: [100, 100]), class: "#{css} rounded-full object-cover" %>
+<% else %>
+  <div class="<%= css %> rounded-full bg-violet-600 text-white flex items-center justify-center font-semibold">
+    <%= user.email_address[0].upcase %>
+  </div>
+<% end %>
